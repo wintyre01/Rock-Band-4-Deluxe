@@ -1072,23 +1072,23 @@
          )
          (os_score_pos
             {set $positiontype "score"}
-            {$this show_state dxState_HUDPosition}
+            {$this show_state dxState_PositionSlider}
          )
          (os_solo_pos
             {set $positiontype "solo"}
-            {$this show_state dxState_HUDPosition}
+            {$this show_state dxState_PositionSlider}
          )
          (os_countdown_pos
             {set $positiontype "countdown"}
-            {$this show_state dxState_HUDPosition}
+            {$this show_state dxState_PositionSlider}
          )
          (os_vox_solo_pos
             {set $positiontype "voxsolo"}
-            {$this show_state dxState_HUDPosition}
+            {$this show_state dxState_PositionSlider}
          )
          (os_vox_countdown_pos
             {set $positiontype "voxcountdown"}
-            {$this show_state dxState_HUDPosition}
+            {$this show_state dxState_PositionSlider}
          )
          (os_mtv
             {$this show_state dxState_MTVElements}
@@ -1153,7 +1153,8 @@
             {$this trigger_select_effects}
          )
          (os_mtv_pos
-            {$this show_state dxState_SongTitlePosition}
+            {set $positiontype "mtv"}
+            {$this show_state dxState_PositionSlider}
             {$this trigger_select_effects}
          )
          (os_currentsong
@@ -1384,99 +1385,6 @@
    )
 )
 
-;Non-specific HUD Position Selector
-(dxState_HUDPosition
-   (view {$this get_auto_list_view})
-   (enter
-      {$this setup_confirm_actions a ("X" "Y" "Z" "Interval")}
-   )
-   (SELECT_MSG
-      {local $list_data {($objId UIListCom) get_data_in_column token}}
-      {if_else {== $list_data "Interval"}
-         {$this show_state dxState_PositionIntervalSlider}
-         {do
-            {set $positionchanged $list_data}
-            {$this show_state dxState_PositionSlider}
-         }
-      }
-      {$this trigger_select_effects}
-   )
-   (on_cancel 
-      {switch $positiontype
-         ("score"
-            {if {! {dx_file_exists "ps4/ui/game/hud0.scene_ps4"}}
-               {write_score_file $scoreposx $scoreposz $scoreposy $micwarn}
-            }
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/scoreposx.dta" {array ($scoreposx)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/scoreposy.dta" {array ($scoreposy)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/scoreposz.dta" {array ($scoreposz)}}
-         )
-         ("countdown"
-            {write_countdown_file $countdownposx $countdownposz $countdownposy}
-            {write_vox_countdown_file {- $voxcountdownposx $countdownposx} {- $voxcountdownposz $countdownposz} {- $voxcountdownposy $countdownposy}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/countdownposx.dta" {array ($countdownposx)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/countdownposy.dta" {array ($countdownposy)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/countdownposz.dta" {array ($countdownposz)}}
-         )
-         ("voxcountdown"
-            {write_vox_countdown_file {- $voxcountdownposx $countdownposx} {- $voxcountdownposz $countdownposz} {- $voxcountdownposy $countdownposy}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/voxcountdownposx.dta" {array ($voxcountdownposx)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/voxcountdownposy.dta" {array ($voxcountdownposy)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/voxcountdownposz.dta" {array ($voxcountdownposz)}}
-         )
-         ("solo"
-            {write_solo_file $soloposx $soloposz $soloposy}
-            {write_vox_solo_file {- $voxsoloposx {- $soloposx -19.5}} {- $voxsoloposz {- $soloposz -9.0}} {- $voxsoloposy {- $soloposy 50.0}}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/soloposx.dta" {array ($soloposx)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/soloposy.dta" {array ($soloposy)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/soloposz.dta" {array ($soloposz)}}
-         )
-         ("voxsolo"
-            {write_vox_solo_file {- $voxsoloposx {- $soloposx -19.5}} {- $voxsoloposz {- $soloposz -9.0}} {- $voxsoloposy {- $soloposy 50.0}}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/voxsoloposx.dta" {array ($voxsoloposx)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/voxsoloposy.dta" {array ($voxsoloposy)}}
-            {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/voxsoloposz.dta" {array ($voxsoloposz)}}
-         )
-      }
-      {set $positiontype FALSE}
-      {$this show_state dxState_HUDElements}
-      {$this trigger_cancel_effects}
-   )
-)
-
-;Song Title Position Selector
-(dxState_SongTitlePosition
-   (view {$this get_auto_list_view})
-   (enter
-      {$this setup_confirm_actions a ("X" "Y" "Z" "Interval" "Presets")}
-      {set $positiontype "mtv"}
-   )
-   (SELECT_MSG
-      {local $list_data {($objId UIListCom) get_data_in_column token}}
-      {switch $list_data 
-         (("X" "Y" "Z")
-            {set $positionchanged $list_data}
-            {$this show_state dxState_PositionSlider}
-         )
-         ("Presets"
-            {$this show_state dxState_SongTitlePositionPreset}
-         )
-         ("Interval"
-            {$this show_state dxState_PositionIntervalSlider}
-         )
-      }
-      {$this trigger_select_effects}
-   )
-   (on_cancel 
-      {write_mtv_file $mtvposx $mtvposz $mtvposy {|| {get_plugin_var albumtxt} {get_plugin_var genretxt} {get_plugin_var origintxt}} $songtitle}
-      {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/mtvposx.dta" {array ($mtvposx)}}
-      {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/mtvposy.dta" {array ($mtvposy)}}
-      {write_file "data:/GoldHEN/RB4DX/settings/visuals/positions/mtvposz.dta" {array ($mtvposz)}}
-      {$this show_state dxState_MTVElements}
-      {$this trigger_cancel_effects}
-   )
-)
-
 ;Song Title Position Preset Selector
 (dxState_SongTitlePositionPreset
    (view {$this get_auto_list_view})
@@ -1502,11 +1410,11 @@
             {set $mtvposy 260.0}
          )
       }
-      {$this show_state dxState_SongTitlePosition}
+      {$this show_state dxState_PositionSlider}
       {$this trigger_select_effects}
    )
    (on_cancel 
-      {$this show_state dxState_SongTitlePosition}
+      {$this show_state dxState_PositionSlider}
       {$this trigger_cancel_effects}
    )
 )
@@ -2009,7 +1917,8 @@
    {if_else {$this in_song}
       {$this setup_confirm_actions a 
          (
-            {if_else $faststart os_fast_start_on os_fast_start_off}
+            {if_else $intromovie os_intro_movie_off os_intro_movie_on} ;todo: more opening videos?
+            {if_else $skipesrb os_esrb_logo_off os_esrb_logo_on}
             {if_else $notifycolored os_notification_icon_colored os_notification_icon_bw}
             "Run ace.dta"
          )
@@ -2018,7 +1927,8 @@
          {$this setup_confirm_actions a 
             (
                os_screensaver
-               {if_else $faststart os_fast_start_on os_fast_start_off}
+               {if_else $intromovie os_intro_movie_off os_intro_movie_on}
+               {if_else $skipesrb os_esrb_logo_off os_esrb_logo_on}
                {if_else $notifycolored os_notification_icon_colored os_notification_icon_bw}
                {if_else $emucrashdetect os_emu_crash_detect_off os_emu_crash_detect_on}
                "Run ace.dta"
@@ -2027,7 +1937,8 @@
          {$this setup_confirm_actions a 
             (
                os_screensaver
-               {if_else $faststart os_fast_start_on os_fast_start_off}
+               {if_else $intromovie os_intro_movie_off os_intro_movie_on}
+               {if_else $skipesrb os_esrb_logo_off os_esrb_logo_on}
                {if_else $notifycolored os_notification_icon_colored os_notification_icon_bw}
                "Run ace.dta"
             )
@@ -2038,7 +1949,8 @@
 (dxState_Extras
    (view {$this get_auto_list_view})
    (enter
-      {set $faststart {dx_file_exists "ps4/ui/startup/mnemonix.bk2"}}
+      {set $intromovie {dx_file_exists "ps4/ui/startup/mnemonix.bk2"}}
+      {set $skipesrb {dx_file_exists "ps4/ui/startup/startup.scene_ps4"}}
       {set $emucrashdetect {file_exists "settings/visuals/emucrashdetect.dta"}}
       RB4DXEXTRA_DATA
    ) 
@@ -2048,16 +1960,31 @@
          (os_screensaver
             {$this show_state dxState_ScreensaverWarn}
             {$this trigger_select_effects})
-         ((os_fast_start_on os_fast_start_off)
-            {set $faststart {! $faststart}}
-            {if_else $faststart
+         ((os_intro_movie_off os_intro_movie_on)
+            {set $intromovie {! $intromovie}}
+            {if_else $intromovie
                {do
                   {dx_file_rename "ps4/ui/startup/mnemonix1.bk2" "ps4/ui/startup/mnemonix.bk2"}
-                  {dx_write_null_file "settings/visuals/faststart.dta"}
+                  {dx_write_null_file "settings/visuals/intromovie.dta"}
                }
                {do
                   {dx_file_rename "ps4/ui/startup/mnemonix.bk2" "ps4/ui/startup/mnemonix1.bk2"}
-                  {dx_file_delete "settings/visuals/faststart.dta"}
+                  {dx_file_delete "settings/visuals/intromovie.dta"}
+               }
+            }
+            RB4DXEXTRA_DATA
+            {$this trigger_select_effects}
+         )
+         ((os_esrb_logo_off os_esrb_logo_on)
+            {set $skipesrb {! $skipesrb}}
+            {if_else $skipesrb
+               {do
+                  {dx_file_rename "ps4/ui/startup/startup1.scene_ps4" "ps4/ui/startup/startup.scene_ps4"}
+                  {dx_write_null_file "settings/visuals/skipesrb.dta"}
+               }
+               {do
+                  {dx_file_rename "ps4/ui/startup/startup.scene_ps4" "ps4/ui/startup/startup1.scene_ps4"}
+                  {dx_file_delete "settings/visuals/skipesrb.dta"}
                }
             }
             RB4DXEXTRA_DATA
